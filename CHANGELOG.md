@@ -7,6 +7,20 @@ y el proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.1.1] - 2026-09-08
+
+### Corregido
+
+- **Consola de Windows**: `goforge` ahora prepara la consola al arrancar
+  (`cliutil.PrepareConsole`). Cambia las code pages de entrada y salida a
+  UTF-8 y activa el procesamiento de secuencias de terminal virtual en
+  stdout y stderr, de modo que los glifos de estado (`✓`/`✗`/`…`) y los
+  textos acentuados en español dejan de mostrarse como mojibake y los
+  códigos de color ANSI dejan de imprimirse literalmente. Si no se puede
+  activar el modo VT (builds antiguas de Windows), el color se desactiva
+  para no filtrar secuencias de escape. Fuera de Windows es un no-op.
+- `golang.org/x/sys` pasa a ser dependencia directa.
+
 ## [0.1.0] - 2026-08-31
 
 Primera versión pública de GoForge: migraciones de base de datos portables
@@ -88,5 +102,6 @@ MCP.
   binarios de las 6 plataformas, se genera `SHA256SUMS.txt` y se publica la
   GitHub Release con notas automáticas.
 
-[Sin publicar]: https://github.com/MMaZX/goforge/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/MMaZX/goforge/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/MMaZX/goforge/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/MMaZX/goforge/releases/tag/v0.1.0

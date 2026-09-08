@@ -11,6 +11,7 @@ import (
 )
 
 func main() {
+	cliutil.PrepareConsole()
 	if err := newRootCmd().Execute(); err != nil {
 		fmt.Fprintf(os.Stderr, i18n.T("app.error"), cliutil.Danger(err.Error()))
 		var cfgErr *cliutil.ConfigError
