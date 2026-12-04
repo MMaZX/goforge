@@ -102,7 +102,7 @@ func (m *sqlMigration) Down(ctx context.Context, db DB) error {
 }
 
 // execSQLScript runs a migration file's statements in order. Statements
-// must be separated by a semicolon at the end of a line; this simple rule
+// must be separated by a semicolon at the end of a line (LF or CRLF); this simple rule
 // keeps GoForge from having to parse dialect-specific SQL, but means a
 // semicolon inside a string or a multi-line function body must not sit at
 // end-of-line.
@@ -115,8 +115,12 @@ func execSQLScript(ctx context.Context, db DB, script string) error {
 	return nil
 }
 
+// statementSeparator is a semicolon at end of line, with either LF or CRLF
+// line endings: Windows checkouts often convert .sql files to CRLF.
+var statementSeparator = regexp.MustCompile(`;\r?\n`)
+
 func splitStatements(script string) []string {
-	raw := strings.Split(script, ";\n")
+	raw := statementSeparator.Split(script, -1)
 	stmts := make([]string, 0, len(raw))
 	for _, s := range raw {
 		s = strings.TrimSpace(s)

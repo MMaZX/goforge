@@ -37,6 +37,11 @@ y el proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
   `unsupported Scan, storing driver.Value type []uint8 into type *time.Time`
   en la columna `applied_at`. El provider MariaDB ahora activa `parseTime`
   siempre, sin importar lo que diga el DSN.
+- **Migraciones SQL con finales de línea CRLF**: el separador de sentencias
+  solo reconocía `;\n`, así que un `.sql` con CRLF (habitual en checkouts de
+  Windows) se enviaba entero como una sola sentencia y MariaDB respondía
+  `Error 1064` sin `multiStatements=true`, dejando la migración en dirty.
+  Ahora `;\r\n` separa sentencias igual que `;\n`.
 
 ## [0.1.0] - 2026-08-31
 

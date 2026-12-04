@@ -55,3 +55,32 @@ func TestLoadSQLMigrationsExecutesStatementsInOrder(t *testing.T) {
 		t.Fatalf("unexpected statements executed: %v", executed)
 	}
 }
+
+// Windows checkouts commonly turn .sql files into CRLF; a ";\r\n" separator
+// must split statements exactly like ";\n" does, or the whole script reaches
+// the driver as one statement (MariaDB then fails with Error 1064).
+func TestLoadSQLMigrationsSplitsCRLFStatements(t *testing.T) {
+	fsys := fstest.MapFS{
+		"000001_x.up.sql":   {Data: []byte("CREATE TABLE a (id INT);\r\nCREATE TABLE b (id INT);\r\n")},
+		"000001_x.down.sql": {Data: []byte("DROP TABLE b;\r\nDROP TABLE a;\r\n")},
+	}
+	entries, err := LoadSQLMigrations(fsys)
+	if err != nil {
+		t.Fatalf("LoadSQLMigrations: %v", err)
+	}
+	var executed []string
+	db := &recordingDB{exec: func(query string) { executed = append(executed, query) }}
+	if err := entries[0].Up(context.Background(), db); err != nil {
+		t.Fatalf("Up: %v", err)
+	}
+	if len(executed) != 2 || executed[0] != "CREATE TABLE a (id INT)" || executed[1] != "CREATE TABLE b (id INT)" {
+		t.Fatalf("unexpected up statements executed: %q", executed)
+	}
+	executed = nil
+	if err := entries[0].Down(context.Background(), db); err != nil {
+		t.Fatalf("Down: %v", err)
+	}
+	if len(executed) != 2 || executed[0] != "DROP TABLE b" || executed[1] != "DROP TABLE a" {
+		t.Fatalf("unexpected down statements executed: %q", executed)
+	}
+}

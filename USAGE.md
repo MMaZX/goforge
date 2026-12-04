@@ -293,7 +293,14 @@ Migraciones SQL, descubiertas directamente bajo `migrations.path`:
 Ambos archivos son obligatorios para una versión dada. El SQL de dentro se
 ejecuta exactamente como está escrito — GoForge nunca lo reescribe ni lo traduce
 entre drivers; las sentencias se separan por un punto y coma al final de una
-línea.
+línea (con finales de línea LF o CRLF).
+
+Recomendación: fijá los finales de línea de las migraciones en el repositorio
+con un `.gitattributes`, para que Windows y Linux calculen el mismo checksum:
+
+```gitattributes
+*.sql text eol=lf
+```
 
 ## Migraciones en Go
 
