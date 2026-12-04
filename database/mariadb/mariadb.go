@@ -6,7 +6,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	_ "github.com/go-sql-driver/mysql"
+	"github.com/go-sql-driver/mysql"
 
 	"github.com/MMaZX/goforge/migration"
 )
@@ -21,6 +21,10 @@ type Provider struct {
 
 // Open connects to MariaDB and verifies the connection.
 func Open(ctx context.Context, dsn string) (*Provider, error) {
+	dsn, err := withParseTime(dsn)
+	if err != nil {
+		return nil, fmt.Errorf("mariadb: opening connection: %w", err)
+	}
 	pool, err := sql.Open("mysql", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("mariadb: opening connection: %w", err)
@@ -30,6 +34,19 @@ func Open(ctx context.Context, dsn string) (*Provider, error) {
 		return nil, fmt.Errorf("mariadb: connecting: %w", err)
 	}
 	return &Provider{pool: pool}, nil
+}
+
+// withParseTime returns dsn with parseTime enabled. Without it the driver
+// hands DATETIME columns back as []uint8, and scanning the history table's
+// applied_at into a time.Time fails, so it is forced on regardless of what
+// the user's DSN says.
+func withParseTime(dsn string) (string, error) {
+	cfg, err := mysql.ParseDSN(dsn)
+	if err != nil {
+		return "", err
+	}
+	cfg.ParseTime = true
+	return cfg.FormatDSN(), nil
 }
 
 // DB returns the migration.DB the engine should use.

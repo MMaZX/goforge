@@ -39,7 +39,9 @@ func TestMariaDBIntegration(t *testing.T) {
 			if err != nil {
 				return "", nil, err
 			}
-			dsn := fmt.Sprintf("root:goforge@tcp(%s:%s)/goforge?parseTime=true", host, port.Port())
+			// No parseTime=true on purpose: the provider must enable it itself,
+			// because users copy DSNs without it (applied_at scan regression).
+			dsn := fmt.Sprintf("root:goforge@tcp(%s:%s)/goforge", host, port.Port())
 			if err := waitForPing(ctx, "mysql", dsn); err != nil {
 				return "", nil, err
 			}

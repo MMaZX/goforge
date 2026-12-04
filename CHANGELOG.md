@@ -32,6 +32,11 @@ y el proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
   activar el modo VT (builds antiguas de Windows), el color se desactiva
   para no filtrar secuencias de escape. Fuera de Windows es un no-op.
 - `golang.org/x/sys` pasa a ser dependencia directa.
+- **MariaDB `status`/`up` sin `parseTime=true`**: con un `DATABASE_URL` que no
+  incluía `parseTime=true`, leer la tabla de historial fallaba con
+  `unsupported Scan, storing driver.Value type []uint8 into type *time.Time`
+  en la columna `applied_at`. El provider MariaDB ahora activa `parseTime`
+  siempre, sin importar lo que diga el DSN.
 
 ## [0.1.0] - 2026-08-31
 
