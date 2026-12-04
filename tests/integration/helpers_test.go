@@ -31,6 +31,12 @@ type harness struct {
 	transactional bool
 	newProvider   func(ctx context.Context, dsn string) (provider, error)
 	start         func(ctx context.Context) (dsn string, terminate func(), err error)
+	// invalidDSN, if set, overrides the DSN the DatabaseConnectionFailure
+	// subtest uses to provoke a connection error. It exists because SQLite
+	// treats almost any string as a valid file path DSN: unlike a
+	// PostgreSQL/MariaDB connection string, "invalid-dsn-that-does-not-resolve"
+	// is just a filename SQLite would happily create.
+	invalidDSN string
 }
 
 func waitForPing(ctx context.Context, driverName, dsn string) error {

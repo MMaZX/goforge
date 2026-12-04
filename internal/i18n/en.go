@@ -13,7 +13,7 @@ var english = Catalog{
 	"init.created":        "Created %s and ./migrations\n",
 	"init.created_full":   "Created %s, ./migrations and %s\n",
 	"init.driver_line":    "Driver: %s\n",
-	"init.edit_env":       "Edit %s and replace CHANGE_USER, CHANGE_PASSWORD, CHANGE_HOST and CHANGE_DATABASE with your real credentials:\n  DATABASE_URL=%s\n",
+	"init.edit_env":       "Edit %s and replace the CHANGE_* placeholders with your real values:\n  DATABASE_URL=%s\n",
 	"init.env_untouched":  "%s already exists, left untouched.\n",
 	"init.already_exists": "%s already exists",
 

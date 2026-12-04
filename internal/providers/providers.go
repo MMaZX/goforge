@@ -50,6 +50,14 @@ var registry = []Descriptor{
 		VersionQuery:         "SELECT VERSION()",
 		CurrentDatabaseQuery: "SELECT DATABASE()",
 	},
+	{
+		Driver:               "sqlite",
+		Label:                "SQLite",
+		Aliases:              []string{"sqlite3"},
+		ExampleDSN:           "./data/CHANGE_DATABASE.db",
+		VersionQuery:         "SELECT sqlite_version()",
+		CurrentDatabaseQuery: "SELECT file FROM pragma_database_list WHERE name = 'main'",
+	},
 }
 
 // List returns every supported provider, in a stable order.

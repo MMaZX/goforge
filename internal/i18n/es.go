@@ -10,7 +10,7 @@ var spanish = Catalog{
 	"init.created":        "Se creó %s y ./migrations\n",
 	"init.created_full":   "Se crearon %s, ./migrations y %s\n",
 	"init.driver_line":    "Driver: %s\n",
-	"init.edit_env":       "Edita %s y reemplaza CHANGE_USER, CHANGE_PASSWORD, CHANGE_HOST y CHANGE_DATABASE con tus credenciales reales:\n  DATABASE_URL=%s\n",
+	"init.edit_env":       "Edita %s y reemplaza los placeholders CHANGE_* con tus valores reales:\n  DATABASE_URL=%s\n",
 	"init.env_untouched":  "%s ya existe, se dejó intacto.\n",
 	"init.already_exists": "%s ya existe",
 

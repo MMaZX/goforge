@@ -16,6 +16,10 @@ func TestResolveCanonicalAndAliases(t *testing.T) {
 		"MariaDB":    "mariadb",
 		"mysql":      "mariadb",
 		"MYSQL":      "mariadb",
+		"sqlite":     "sqlite",
+		"SQLite":     "sqlite",
+		"sqlite3":    "sqlite",
+		"SQLITE3":    "sqlite",
 	}
 	for input, want := range cases {
 		d, err := Resolve(input)

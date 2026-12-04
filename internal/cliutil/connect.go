@@ -11,6 +11,7 @@ import (
 
 	"github.com/MMaZX/goforge/database/mariadb"
 	"github.com/MMaZX/goforge/database/postgres"
+	"github.com/MMaZX/goforge/database/sqlite"
 	"github.com/MMaZX/goforge/internal/config"
 	"github.com/MMaZX/goforge/internal/providers"
 	"github.com/MMaZX/goforge/migration"
@@ -45,6 +46,12 @@ func Connect(ctx context.Context, cfg *config.Config) (*Connection, error) {
 		return &Connection{Provider: p, DB: p.DB(), close: p.Close}, nil
 	case "mariadb":
 		p, err := mariadb.Open(ctx, cfg.Database.URL)
+		if err != nil {
+			return nil, err
+		}
+		return &Connection{Provider: p, DB: p.DB(), close: p.Close}, nil
+	case "sqlite":
+		p, err := sqlite.Open(ctx, cfg.Database.URL)
 		if err != nil {
 			return nil, err
 		}

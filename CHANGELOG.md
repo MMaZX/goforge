@@ -7,7 +7,19 @@ y el proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
-## [0.1.1] - 2026-09-08
+### Añadido
+
+- **Provider SQLite** (`database/sqlite`, driver canónico `sqlite`, alias
+  `sqlite3`): tercer motor soportado junto a PostgreSQL y MariaDB, vía el
+  driver puro en Go `modernc.org/sqlite` (sin CGO, para no complicar la
+  compilación cruzada del binario). `goforge init --driver=sqlite` genera un
+  `DATABASE_URL` de ejemplo con una ruta de archivo (`./data/CHANGE_DATABASE.db`);
+  el directorio contenedor se crea automáticamente en la primera conexión.
+  Soporta DDL transaccional igual que PostgreSQL. El bloqueo entre procesos es
+  best-effort mediante una fila centinela (SQLite no tiene locks de sesión
+  como `pg_advisory_lock`/`GET_LOCK`), documentado como tal.
+
+
 
 ### Corregido
 

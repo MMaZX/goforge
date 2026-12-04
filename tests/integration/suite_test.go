@@ -153,7 +153,7 @@ func runSuite(t *testing.T, h harness) {
 		}
 		e, p, db := newEngine(t, entry(testMigration{
 			version: 1, name: "half",
-			upSQL:   "CREATE TABLE widgets_txr (id INT); SELECT 1/0", // second statement fails
+			upSQL:   "CREATE TABLE widgets_txr (id INT); INSERT INTO no_such_table_xyz (id) VALUES (1)", // second statement fails on every engine, including SQLite (where 1/0 is NULL, not an error)
 			downSQL: "DROP TABLE widgets_txr",
 		}))
 		defer db.ExecContext(ctx, "DROP TABLE IF EXISTS widgets_txr")
@@ -236,7 +236,11 @@ func runSuite(t *testing.T, h harness) {
 	})
 
 	t.Run(h.name+"/DatabaseConnectionFailure", func(t *testing.T) {
-		_, err := h.newProvider(ctx, "invalid-dsn-that-does-not-resolve")
+		invalidDSN := h.invalidDSN
+		if invalidDSN == "" {
+			invalidDSN = "invalid-dsn-that-does-not-resolve"
+		}
+		_, err := h.newProvider(ctx, invalidDSN)
 		if err == nil {
 			t.Fatal("expected connection failure for invalid DSN")
 		}

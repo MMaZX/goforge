@@ -1,6 +1,6 @@
 # GoForge
 
-Migraciones de base de datos portables y reutilizables para PostgreSQL y MariaDB — como módulo de Go, como CLI independiente y como servidor MCP para agentes de IA.
+Migraciones de base de datos portables y reutilizables para PostgreSQL, MariaDB y SQLite — como módulo de Go, como CLI independiente y como servidor MCP para agentes de IA.
 
 ```
                   GoForge
@@ -14,7 +14,7 @@ Migraciones de base de datos portables y reutilizables para PostgreSQL y MariaDB
  proyectos Go    PHP legacy     agentes de IA
                      │
                      ▼
-             PostgreSQL/MariaDB
+          PostgreSQL/MariaDB/SQLite
 ```
 
 ## Para qué sirve
@@ -39,7 +39,7 @@ La sintaxis de los comandos de migración (`migrate`, `migrate:rollback`,
 `artisan migrate` de Laravel, para que resulte familiar de inmediato.
 
 GoForge no es un framework, ni un ORM, ni un query builder. Ejecuta migraciones
-versionadas en SQL o en Go contra PostgreSQL o MariaDB, registra lo que ya se ha
+versionadas en SQL o en Go contra PostgreSQL, MariaDB o SQLite, registra lo que ya se ha
 aplicado en una tabla `goforge_migrations`, y se niega a ejecutar cuando detecta
 manipulación (checksum que no coincide) o una caída a mitad de una migración
 (estado *dirty*).
@@ -58,11 +58,11 @@ alguna de estas cosas:
 | **Proyectos legacy** | Pensado para entrar en un proyecto que *no* tiene migrador, sin imponer un framework ni un sistema de secretos propio (usa `.env` de 12 factores). |
 | **Doble uso** | El mismo motor como CLI **y** como módulo de Go embebible (`migration.Engine`), con migraciones en SQL o en Go. |
 | **Agentes de IA** | Servidor MCP integrado (`goforge mcp`): un agente puede consultar estado y aplicar migraciones de forma acotada, sin poder ejecutar SQL arbitrario. |
-| **Seguridad de datos** | Se niega a ejecutar ante checksum alterado o estado *dirty* de una caída previa; bloqueo por `pg_advisory_lock` / `GET_LOCK`. |
+| **Seguridad de datos** | Se niega a ejecutar ante checksum alterado o estado *dirty* de una caída previa; bloqueo por `pg_advisory_lock` / `GET_LOCK` (best-effort en SQLite, que no tiene locks de sesión). |
 
 Si ya usas `golang-migrate`, `goose` o `atlas` y te funcionan, no hay razón
 para cambiar. GoForge no compite en features de esquema declarativo ni en
-número de motores soportados (por ahora, solo PostgreSQL y MariaDB).
+número de motores soportados (por ahora, PostgreSQL, MariaDB y SQLite).
 
 ## Instalación
 
@@ -82,7 +82,7 @@ go get github.com/MMaZX/goforge
 ## Inicio rápido
 
 ```sh
-goforge init --driver=postgres     # o mariadb / mysql (alias de mariadb)
+goforge init --driver=postgres     # o mariadb / mysql (alias de mariadb) / sqlite (alias sqlite3)
 goforge make:migration create_users
 # edita migrations/000001_create_users.{up,down}.sql
 # edita .env: rellena los marcadores CHANGE_* que goforge init generó por ti
@@ -104,6 +104,9 @@ goforge migrate:status
 
   # --driver=mariadb (o --driver=mysql)
   DATABASE_URL=CHANGE_USER:CHANGE_PASSWORD@tcp(CHANGE_HOST:3306)/CHANGE_DATABASE?parseTime=true
+
+  # --driver=sqlite (o --driver=sqlite3)
+  DATABASE_URL=./data/CHANGE_DATABASE.db
   ```
 
   PostgreSQL y MariaDB usan sintaxis de DSN no relacionadas (una URL frente al
@@ -111,6 +114,11 @@ goforge migrate:status
   que `init` te lo escribe en lugar de dejar que lo busques. Sustituye los
   marcadores `CHANGE_*` por tus credenciales reales — `.env` ya está en
   `.gitignore` y nunca se commitea.
+
+  Para SQLite, `DATABASE_URL` es una ruta de archivo (relativa al directorio de
+  trabajo del proceso, o `:memory:` para una base efímera). El directorio
+  contenedor se crea automáticamente si no existe. No requiere servidor ni
+  credenciales.
 
 Cada driver que GoForge soporta — nombre canónico, alias, etiqueta legible y DSN
 de ejemplo — está definido en un solo lugar: `internal/providers`. Ningún otro
@@ -122,7 +130,7 @@ punto del código fija la lista a mano.
 
 ```yaml
 database:
-  driver: postgres   # postgres, mariadb, o un alias (postgresql, pg, mysql)
+  driver: postgres   # postgres, mariadb, sqlite, o un alias (postgresql, pg, mysql, sqlite3)
   url: ${DATABASE_URL}
 
 migrations:
@@ -153,7 +161,7 @@ Todos los comandos aceptan además `--config <ruta>` (por defecto `goforge.yaml`
 y `--env-file <ruta>` (por defecto: junto a `--config`, con nombre `.env`).
 
 ```
-goforge init [--driver=postgres|mariadb|mysql]
+goforge init [--driver=postgres|mariadb|mysql|sqlite|sqlite3]
 goforge migrate               [--steps N]
 goforge migrate:status        [--json]
 goforge migrate:rollback      [--steps N] [--json]
@@ -186,8 +194,9 @@ fallado, salvo donde eso sea genuinamente imposible:
 5. **Historial de migraciones** — cuántas están aplicadas/pendientes/dirty, y
    ejecuta la misma validación de checksum/estado dirty que `goforge validate`.
 6. **Bloqueo** — adquiere y libera el lock de migración
-   (`pg_advisory_lock` / `GET_LOCK`), para detectar un lock que se quedó
-   atascado tras una ejecución anterior que se cayó.
+   (`pg_advisory_lock` / `GET_LOCK` / una fila centinela en SQLite), para
+   detectar un lock que se quedó atascado tras una ejecución anterior que se
+   cayó.
 
 Las comprobaciones 5 y 6 se omiten (no fallan) cuando la propia conexión a la
 base de datos no tuvo éxito. Sale con código distinto de cero si alguna

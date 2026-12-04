@@ -53,7 +53,7 @@ estándar de Cobra):
 ## Inicio rápido
 
 ```sh
-goforge init --driver=postgres        # o mariadb / mysql (alias de mariadb)
+goforge init --driver=postgres        # o mariadb / mysql (alias de mariadb) / sqlite (alias sqlite3)
 goforge make:migration create_users
 # edita migrations/000001_create_users.{up,down}.sql
 # edita .env: rellena los marcadores CHANGE_* que goforge init generó
@@ -70,7 +70,7 @@ Crea `goforge.yaml`, `./migrations` y (si no existe ya) un `.env` inicial con un
 elegiste.
 
 ```sh
-goforge init --driver=postgres|mariadb|mysql   # por defecto: postgres
+goforge init --driver=postgres|mariadb|mysql|sqlite|sqlite3   # por defecto: postgres
 ```
 
 Falla si `--config` ya apunta a un archivo existente. Nunca sobrescribe un
@@ -190,7 +190,7 @@ goforge mcp
 
 ```yaml
 database:
-  driver: postgres   # postgres, mariadb, o un alias (postgresql, pg, mysql)
+  driver: postgres   # postgres, mariadb, sqlite, o un alias (postgresql, pg, mysql, sqlite3)
   url: ${DATABASE_URL}
 
 migrations:
@@ -234,7 +234,15 @@ DATABASE_URL=postgres://CHANGE_USER:CHANGE_PASSWORD@CHANGE_HOST:5432/CHANGE_DATA
 
 # --driver=mariadb (o --driver=mysql)
 DATABASE_URL=CHANGE_USER:CHANGE_PASSWORD@tcp(CHANGE_HOST:3306)/CHANGE_DATABASE?parseTime=true
+
+# --driver=sqlite (o --driver=sqlite3)
+DATABASE_URL=./data/CHANGE_DATABASE.db
 ```
+
+Para SQLite, `DATABASE_URL` es una ruta de archivo (relativa al directorio de
+trabajo del proceso) o `:memory:` para una base efímera; no hay usuario, host
+ni puerto que reemplazar. El directorio contenedor se crea automáticamente en
+la primera conexión si no existe todavía.
 
 ## Idioma (`--lang`)
 
@@ -326,8 +334,9 @@ interpretar el primer error que le toque encontrar a `migrate`:
    la misma validación de checksum/estado dirty que `goforge validate`. Se omite
    si la conexión o el directorio de migraciones fallaron.
 6. **Bloqueo** — adquiere y libera el lock de migración
-   (`pg_advisory_lock` / `GET_LOCK`), detectando un lock que una ejecución
-   anterior que se cayó dejó atascado. Se omite si la conexión falló.
+   (`pg_advisory_lock` / `GET_LOCK` / una fila centinela en SQLite),
+   detectando un lock que una ejecución anterior que se cayó dejó atascado.
+   Se omite si la conexión falló.
 
 Sale con código distinto de cero si alguna comprobación falló (las
 comprobaciones omitidas no cuentan como fallos).

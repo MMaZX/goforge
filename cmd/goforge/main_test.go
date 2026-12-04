@@ -48,7 +48,7 @@ func TestInitHumanLocalized(t *testing.T) {
 		}
 		want := "Se crearon goforge.yaml, ./migrations y ./.env\n" +
 			"Driver: PostgreSQL\n\n" +
-			"Edita ./.env y reemplaza CHANGE_USER, CHANGE_PASSWORD, CHANGE_HOST y CHANGE_DATABASE con tus credenciales reales:\n" +
+			"Edita ./.env y reemplaza los placeholders CHANGE_* con tus valores reales:\n" +
 			"  DATABASE_URL=postgres://CHANGE_USER:CHANGE_PASSWORD@CHANGE_HOST:5432/CHANGE_DATABASE?sslmode=disable\n"
 		if out != want {
 			t.Errorf("es init output mismatch:\ngot:\n%s\nwant:\n%s", out, want)
