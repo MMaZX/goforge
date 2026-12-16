@@ -9,6 +9,13 @@ y el proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Añadido
 
+- **`migrate:baseline --version N [--yes]`**: adopta una base de datos que viene
+  de otro entorno marcando como aplicadas, sin ejecutarlas, las migraciones con
+  versión <= N y reescribiendo los checksums guardados que difieren de los
+  archivos actuales. Solo modifica `goforge_migrations`; los archivos de
+  migración nunca se tocan. El error `checksum mismatch` conserva su mensaje y
+  añade una pista que apunta a este comando.
+
 - **Provider SQLite** (`database/sqlite`, driver canónico `sqlite`, alias
   `sqlite3`): tercer motor soportado junto a PostgreSQL y MariaDB, vía el
   driver puro en Go `modernc.org/sqlite` (sin CGO, para no complicar la
@@ -22,6 +29,10 @@ y el proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
 
 ### Corregido
+
+- **Checksums de migraciones SQL**: la validación acepta como iguales los
+  checksums calculados con finales de línea LF o CRLF, de modo que una base
+  aplicada desde un checkout de Windows ya no falla con `checksum mismatch`.
 
 - **Consola de Windows**: `goforge` ahora prepara la consola al arrancar
   (`cliutil.PrepareConsole`). Cambia las code pages de entrada y salida a

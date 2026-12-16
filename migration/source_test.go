@@ -84,3 +84,15 @@ func TestLoadSQLMigrationsSplitsCRLFStatements(t *testing.T) {
 		t.Fatalf("unexpected down statements executed: %q", executed)
 	}
 }
+
+func TestEntryMatchesOtherLineEndings(t *testing.T) {
+	up, down := []byte("CREATE TABLE t (id INT);\n"), []byte("DROP TABLE t;\n")
+	e := Entry{Checksum: Checksum(append(append([]byte{}, up...), down...)), Equivalent: lineEndingChecksums(up, down)}
+	crlf := Checksum([]byte("CREATE TABLE t (id INT);\r\nDROP TABLE t;\r\n"))
+	if !e.Matches(crlf) {
+		t.Fatal("CRLF-based stored checksum should match")
+	}
+	if e.Matches("tampered") {
+		t.Fatal("unrelated checksum must not match")
+	}
+}

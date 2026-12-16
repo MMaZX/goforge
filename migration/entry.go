@@ -7,4 +7,21 @@ package migration
 type Entry struct {
 	Migration
 	Checksum string
+	// Equivalent lists additional checksums that are accepted as equal to
+	// Checksum when validating applied migrations (for example the same
+	// files hashed with the other line-ending style).
+	Equivalent []string
+}
+
+// Matches reports whether a stored checksum corresponds to this entry.
+func (e Entry) Matches(stored string) bool {
+	if stored == e.Checksum {
+		return true
+	}
+	for _, c := range e.Equivalent {
+		if c == stored {
+			return true
+		}
+	}
+	return false
 }

@@ -31,8 +31,12 @@ var spanish = Catalog{
 	"reset.done_one":   "\n%d migración restablecida correctamente.\n",
 	"reset.done_other": "\n%d migraciones restablecidas correctamente.\n",
 
-	"fresh.confirm": "migrate:fresh revierte y vuelve a aplicar todas las migraciones; vuelve a ejecutar con --yes para confirmar",
-	"reset.confirm": "migrate:reset revierte todas las migraciones aplicadas; vuelve a ejecutar con --yes para confirmar",
+	"fresh.confirm":             "migrate:fresh revierte y vuelve a aplicar todas las migraciones; vuelve a ejecutar con --yes para confirmar",
+	"baseline.version_required": "migrate:baseline requiere --version N (la mayor versión de migración que ya existe en la base de datos)",
+	"baseline.nothing":          "Nada que adoptar: el historial ya coincide.",
+	"baseline.done":             "\n%d migración(es) adoptada(s), %d checksum(s) reparado(s). No se ejecutó ninguna migración.\n",
+	"confirm.baseline.warning":  "[ADVERTENCIA] migrate:baseline marca como aplicadas todas las migraciones hasta la versión %d SIN ejecutarlas.\n",
+	"reset.confirm":             "migrate:reset revierte todas las migraciones aplicadas; vuelve a ejecutar con --yes para confirmar",
 
 	// Confirmaciones y prompts interactivos.
 	"confirm.word":                  "si",

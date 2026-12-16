@@ -167,6 +167,7 @@ goforge migrate:status        [--json]
 goforge migrate:rollback      [--steps N] [--json]
 goforge migrate:reset         --yes
 goforge migrate:fresh         --yes
+goforge migrate:baseline      --version N [--yes]   # adopta una BD de otro entorno sin ejecutar migraciones
 goforge make:migration <nombre> [--go]
 goforge validate              [--json]
 goforge doctor                 [--json]

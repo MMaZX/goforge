@@ -38,6 +38,12 @@ var english = Catalog{
 	"reset.done_one":   "\n%d migration reset successfully.\n",
 	"reset.done_other": "\n%d migrations reset successfully.\n",
 
+	// goforge migrate:baseline.
+	"baseline.version_required": "migrate:baseline requires --version N (the highest migration version already present in the database)",
+	"baseline.nothing":          "Nothing to baseline: history already matches.",
+	"baseline.done":             "\n%d migration(s) adopted, %d checksum(s) repaired. No migration was executed.\n",
+	"confirm.baseline.warning":  "[WARNING] migrate:baseline marks every migration up to version %d as applied WITHOUT running it.\n",
+
 	// goforge migrate:fresh / migrate:reset without --yes.
 	"fresh.confirm": "migrate:fresh reverts and re-applies every migration; re-run with --yes to confirm",
 	"reset.confirm": "migrate:reset reverts every applied migration; re-run with --yes to confirm",

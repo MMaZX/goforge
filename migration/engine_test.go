@@ -3,6 +3,7 @@ package migration
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -273,5 +274,42 @@ func TestRequiresTxCapableDBWhenTransactional(t *testing.T) {
 	_, err := NewEngine(nonTxDB, provider, nil)
 	if err == nil {
 		t.Fatal("expected error constructing Engine with non-transactional DB for a transactional provider")
+	}
+}
+
+func TestBaselineAdoptsAndRepairs(t *testing.T) {
+	m1 := &fakeMigration{version: 1, name: "a"}
+	m2 := &fakeMigration{version: 2, name: "b"}
+	m3 := &fakeMigration{version: 3, name: "c"}
+	e, provider, db := newEngine(t, true, m1)
+	ctx := context.Background()
+	if _, err := e.Up(ctx, 0); err != nil {
+		t.Fatalf("Up: %v", err)
+	}
+	// v1 now has a different checksum; v2 was applied by hand; v3 is pending.
+	e2, err := NewEngine(db, provider, []Entry{{Migration: m1, Checksum: "new"}, entryFor(m2), entryFor(m3)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = e2.Validate(ctx)
+	if !errors.Is(err, ErrChecksumMismatch) || !strings.Contains(err.Error(), "migrate:baseline --version 1") {
+		t.Fatalf("expected mismatch with baseline hint, got %v", err)
+	}
+	res, err := e2.Baseline(ctx, 2)
+	if err != nil {
+		t.Fatalf("Baseline: %v", err)
+	}
+	if len(res.Repaired) != 1 || len(res.Adopted) != 1 || res.Adopted[0].Version != 2 {
+		t.Fatalf("unexpected result %+v", res)
+	}
+	if err := e2.Validate(ctx); err != nil {
+		t.Fatalf("Validate after baseline: %v", err)
+	}
+	up, err := e2.Up(ctx, 0)
+	if err != nil || len(up.Executed) != 1 || up.Executed[0].Version != 3 {
+		t.Fatalf("only v3 should run after baseline, got %+v, %v", up, err)
+	}
+	if _, err := e2.Baseline(ctx, 9999); err == nil {
+		t.Fatal("unknown version must fail")
 	}
 }

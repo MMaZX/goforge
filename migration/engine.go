@@ -224,8 +224,9 @@ func (e *Engine) loadHistoryChecked(ctx context.Context) ([]Record, error) {
 		if !ok {
 			continue
 		}
-		if entry.Checksum != r.Checksum {
-			return nil, fmt.Errorf("%w: version %d (%s)", ErrChecksumMismatch, r.Version, r.Name)
+		if !entry.Matches(r.Checksum) {
+			return nil, fmt.Errorf("%w: version %d (%s) (hint: if this database comes from another environment, run `goforge migrate:baseline --version %d` to adopt it)",
+				ErrChecksumMismatch, r.Version, r.Name, maxVersion(records))
 		}
 	}
 	return records, nil
@@ -355,4 +356,80 @@ func (e *Engine) revert(ctx context.Context, entry Entry) error {
 		return fmt.Errorf("migration: reverting %d (%s): %w", entry.Version(), entry.Name(), err)
 	}
 	return hist.Remove(ctx, e.db, entry.Version())
+}
+
+func maxVersion(records []Record) uint64 {
+	var m uint64
+	for _, r := range records {
+		if r.Version > m {
+			m = r.Version
+		}
+	}
+	return m
+}
+
+// BaselineResult reports what Baseline changed.
+type BaselineResult struct {
+	// Adopted lists migrations recorded as applied without being run.
+	Adopted []Record
+	// Repaired lists already-recorded migrations whose stored checksum was
+	// rewritten to match the current migration files.
+	Repaired []Record
+}
+
+// Baseline adopts a database that comes from another source: every known
+// migration with version <= upTo is marked as applied without executing it,
+// and recorded rows whose checksum differs from the current files get their
+// checksum rewritten. Migration files are never modified. Rows that already
+// match are left untouched. A dirty row aborts the operation.
+func (e *Engine) Baseline(ctx context.Context, upTo uint64) (BaselineResult, error) {
+	var result BaselineResult
+	if _, ok := e.byVersion[upTo]; !ok {
+		return result, fmt.Errorf("migration: baseline version %d does not match any known migration", upTo)
+	}
+	err := e.withLock(ctx, func(ctx context.Context) error {
+		records, err := e.loadHistory(ctx)
+		if err != nil {
+			return err
+		}
+		recorded := make(map[uint64]Record, len(records))
+		for _, r := range records {
+			if r.Dirty {
+				return fmt.Errorf("%w: version %d (%s)", ErrDirtyState, r.Version, r.Name)
+			}
+			recorded[r.Version] = r
+		}
+		hist := e.provider.History()
+		batch := maxBatch(records) + 1
+		for _, entry := range e.entries {
+			if entry.Version() > upTo {
+				break
+			}
+			r, ok := recorded[entry.Version()]
+			switch {
+			case !ok:
+				if err := hist.Begin(ctx, e.db, entry.Version(), entry.Name(), entry.Checksum, batch); err != nil {
+					return err
+				}
+				if err := hist.Complete(ctx, e.db, entry.Version(), 0); err != nil {
+					return err
+				}
+				result.Adopted = append(result.Adopted, Record{Version: entry.Version(), Name: entry.Name(), Checksum: entry.Checksum, Batch: batch})
+			case !entry.Matches(r.Checksum):
+				if err := hist.Remove(ctx, e.db, r.Version); err != nil {
+					return err
+				}
+				if err := hist.Begin(ctx, e.db, r.Version, r.Name, entry.Checksum, r.Batch); err != nil {
+					return err
+				}
+				if err := hist.Complete(ctx, e.db, r.Version, r.ExecutionTime); err != nil {
+					return err
+				}
+				r.Checksum = entry.Checksum
+				result.Repaired = append(result.Repaired, r)
+			}
+		}
+		return nil
+	})
+	return result, err
 }

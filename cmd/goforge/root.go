@@ -43,6 +43,7 @@ func newRootCmd() *cobra.Command {
 		newStatusCmd(flags),
 		newRollbackCmd(flags),
 		newResetCmd(flags),
+		newBaselineCmd(flags),
 		newFreshCmd(flags),
 		newMakeMigrationCmd(flags),
 		newValidateCmd(flags),

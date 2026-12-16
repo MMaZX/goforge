@@ -75,8 +75,9 @@ func LoadSQLMigrations(fsys fs.FS) ([]Entry, error) {
 		}
 		checksum := Checksum(append(append([]byte{}, p.up...), p.down...))
 		out = append(out, Entry{
-			Migration: &sqlMigration{version: version, name: p.name, upSQL: string(p.up), downSQL: string(p.down)},
-			Checksum:  checksum,
+			Migration:  &sqlMigration{version: version, name: p.name, upSQL: string(p.up), downSQL: string(p.down)},
+			Checksum:   checksum,
+			Equivalent: lineEndingChecksums(p.up, p.down),
 		})
 	}
 
