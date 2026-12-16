@@ -87,3 +87,11 @@ func (historyStore) Remove(ctx context.Context, db migration.DB, version uint64)
 	}
 	return nil
 }
+
+func (historyStore) UpdateChecksum(ctx context.Context, db migration.DB, version uint64, checksum string) error {
+	_, err := db.ExecContext(ctx, `UPDATE `+tableName+` SET checksum = ? WHERE version = ?`, checksum, version)
+	if err != nil {
+		return fmt.Errorf("sqlite: updating history checksum: %w", err)
+	}
+	return nil
+}

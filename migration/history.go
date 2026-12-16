@@ -30,6 +30,9 @@ type HistoryStore interface {
 	Begin(ctx context.Context, db DB, version uint64, name, checksum string, batch int) error
 	// Complete marks a previously begun migration as finished successfully.
 	Complete(ctx context.Context, db DB, version uint64, executionTime time.Duration) error
+	// UpdateChecksum rewrites the stored checksum of a recorded migration in
+	// a single statement, leaving every other column untouched.
+	UpdateChecksum(ctx context.Context, db DB, version uint64, checksum string) error
 	// Remove deletes a migration's record, used when rolling back.
 	Remove(ctx context.Context, db DB, version uint64) error
 }

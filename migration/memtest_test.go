@@ -256,3 +256,15 @@ func (r *recordingDB) QueryRowContext(ctx context.Context, query string, args ..
 func entryFor(m *fakeMigration) Entry {
 	return Entry{Migration: m, Checksum: Checksum([]byte(fmt.Sprintf("%d:%s", m.version, m.name)))}
 }
+
+func (h *fakeHistory) UpdateChecksum(ctx context.Context, db DB, version uint64, checksum string) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	rec, ok := h.records[version]
+	if !ok {
+		return ErrNotApplied
+	}
+	rec.Checksum = checksum
+	h.records[version] = rec
+	return nil
+}

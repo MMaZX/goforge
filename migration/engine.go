@@ -416,13 +416,7 @@ func (e *Engine) Baseline(ctx context.Context, upTo uint64) (BaselineResult, err
 				}
 				result.Adopted = append(result.Adopted, Record{Version: entry.Version(), Name: entry.Name(), Checksum: entry.Checksum, Batch: batch})
 			case !entry.Matches(r.Checksum):
-				if err := hist.Remove(ctx, e.db, r.Version); err != nil {
-					return err
-				}
-				if err := hist.Begin(ctx, e.db, r.Version, r.Name, entry.Checksum, r.Batch); err != nil {
-					return err
-				}
-				if err := hist.Complete(ctx, e.db, r.Version, r.ExecutionTime); err != nil {
+				if err := hist.UpdateChecksum(ctx, e.db, r.Version, entry.Checksum); err != nil {
 					return err
 				}
 				r.Checksum = entry.Checksum
